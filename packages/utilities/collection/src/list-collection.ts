@@ -592,8 +592,15 @@ export class ListCollection<T extends CollectionItem = CollectionItem, Self = ne
   }
 }
 
+let collator: Intl.Collator | undefined
+
+// Same prefix match as the menu typeahead in @zag-js/dom-query: ignores case and accents ("i" finds "İzmir")
+const getCollator = () => (collator ??= new Intl.Collator(undefined, { usage: "search", sensitivity: "base" }))
+
 const match = (label: string | null, query: string) => {
-  return !!label?.toLowerCase().startsWith(query.toLowerCase())
+  if (!label) return false
+  const text = query.normalize("NFC")
+  return getCollator().compare(label.normalize("NFC").slice(0, text.length), text) === 0
 }
 
 export function isListCollection(v: unknown): v is ListCollection<any> {

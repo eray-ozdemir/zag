@@ -510,6 +510,17 @@ describe("list collection", () => {
     expect(search("avocado")).toBe("apple")
   })
 
+  test("search / ignores case and accents", () => {
+    const list = new ListCollection({ items: ["Ankara", "Isparta", "İstanbul", "İzmir", "Évora"] })
+
+    expect(typeahead(list, "izm").at(-1)).toBe("İzmir")
+    expect(typeahead(list, "ist").at(-1)).toBe("İstanbul")
+    expect(typeahead(list, "ev").at(-1)).toBe("Évora")
+    expect(typeahead(list, "É").at(-1)).toBe("Évora")
+    // decomposed input
+    expect(typeahead(new ListCollection({ items: ["Ankara", "E\u0301vora"] }), "ev").at(-1)).toBe("E\u0301vora")
+  })
+
   test("search / a longer query stays on the item it already matches", () => {
     const list = new ListCollection({ items: ["Cambodia", "Cameroon", "Canada", "Chad"] })
 
